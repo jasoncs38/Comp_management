@@ -6,12 +6,12 @@ from comp_management import app,db,bcrypt
 from comp_management.forms import ComplaintForm,LoginForm,RegistrationForm,ResponseForm,ResolveForm,CategoryForm,UpdateAccountForm
 from comp_management.models import User, Complaint, Category, Response, Notification
 from flask_login import login_user,login_required,logout_user,current_user
-from comp_management.models import Notification  # Adjust this import to match your project
+from comp_management.models import Notification 
 
 @app.context_processor
 def inject_notifications_count():
     if current_user.is_authenticated and not current_user.is_admin:
-        # Query unread notifications for the currently logged-in user
+        
         unread_count = Notification.query.filter_by(
             user_id=current_user.id, 
             is_read=False
@@ -227,7 +227,7 @@ def make_admin(user_id):
     return redirect(url_for('all_users'))
 
 
-@app.route('/admin/pending',methods=['GET','POST'])
+@app.route('/admin/pending',methods=['GET'])
 @login_required
 def pending():
     if not current_user.is_admin:
@@ -236,7 +236,7 @@ def pending():
     counts=get_complaint_counts()
     return render_template('pending.html',complaints=complaints,**counts)
 
-@app.route('/admin/inprogress',methods=['GET','POST'])
+@app.route('/admin/inprogress',methods=['GET'])
 @login_required
 def in_progress():
     if not current_user.is_admin:
@@ -245,7 +245,7 @@ def in_progress():
     counts=get_complaint_counts()
     return render_template('in_progress.html',complaints=complaints,**counts)
 
-@app.route('/admin/resolved',methods=['GET','POST'])
+@app.route('/admin/resolved',methods=['GET'])
 @login_required
 def resolved():
     if not current_user.is_admin:
@@ -383,7 +383,7 @@ def resolve_complaint(complaint_id):
 @app.route('/notifications')
 @login_required
 def notifications():
-    all_notifications=Notification.query.filter_by(user_id=current_user.id).all()
+    all_notifications=Notification.query.filter_by(user_id=current_user.id).order_by(Notification.date_created.desc()).all()
     return render_template('notifications.html',all_notifications=all_notifications)
 
 @app.route('/notifications/<int:notification_id>')
