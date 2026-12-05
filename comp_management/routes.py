@@ -35,6 +35,8 @@ def main():
 @login_required
 def home():
     user=User.query.filter_by(username=current_user.username).first()
+    if user.is_admin:
+        return redirect(url_for('admin_dashboard'))
     complaints=user.complaints
     count=Notification.query.filter_by(is_read=False,user_id=current_user.id).count()
     return render_template("home.html",complaints=complaints,count=count)
